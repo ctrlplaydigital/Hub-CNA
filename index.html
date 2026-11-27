@@ -405,7 +405,7 @@ label{display:block;font-size:.84rem;color:var(--muted);margin:12px 0 4px}
   $('q').oninput = function(){ query = this.value; render(); };
 
   // ===== Dados na Planilha Google (via Google Apps Script) =====
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNWY_1l11P3RsKg2BAecjhnytbQKIkHbjI405jEMtVAm9u5K_hwAbXJ-O1snx-OrXFoQ/exec';   // cole aqui o endereço do App da Web (termina em /exec) para valer para todo mundo
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0nqSHFNqQNs0775QL8AG-RVE5dcdD4J625y093DlwPfW-tLB1qifevsI1gJVij4lF6w/exec';   // cole aqui o endereço do App da Web (termina em /exec) para valer para todo mundo
   var CF = 'hubCnaSheet';
   var cfg = {}; try{ cfg = JSON.parse(localStorage.getItem(CF) || '{}') || {}; }catch(e){}
   function sheetUrl(){ return SCRIPT_URL || cfg.url || ''; }
