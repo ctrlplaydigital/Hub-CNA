@@ -204,7 +204,7 @@ label{display:block;font-size:.84rem;color:var(--muted);margin:12px 0 4px}
     $('editBtn').hidden = !canEdit;
     $('tagsBtn').hidden = !(canEdit && editing);
     $('addBtn').hidden = !(canEdit && editing);
-    $('dlBtn').hidden = !(canEdit && editing);
+    $('dlBtn').hidden = !(canEdit && editing && !SCRIPT_URL);
     $('editBtn').classList.toggle('on', editing);
     $('editBtn').textContent = editing ? '✅ Concluir' : '✏️ Editar';
     var n = $('note');
