@@ -41,6 +41,19 @@ button.on{background:var(--navy);color:#fff}
 .card{position:relative;background:var(--card);border:1px solid #ECEEF6;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;min-height:120px;box-shadow:0 2px 12px rgba(45,44,112,.07);transition:transform .12s,box-shadow .12s}
 .card.link:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(45,44,112,.14)}
 .card.fav{box-shadow:inset 4px 0 0 var(--red),0 2px 12px rgba(45,44,112,.07)}
+.card.fav.link:hover{box-shadow:inset 4px 0 0 var(--red),0 8px 22px rgba(45,44,112,.14)}
+.viewbar{display:flex;justify-content:flex-end;margin-bottom:12px}
+.viewbar button{border-radius:0;padding:5px 14px;font-size:.82rem}
+.viewbar button:first-child{border-radius:8px 0 0 8px}
+.viewbar button:last-child{border-radius:0 8px 8px 0;margin-left:-1.5px}
+.grid.list{grid-template-columns:1fr;gap:10px}
+.list .card{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"head tags tools" "desc tags tools";column-gap:16px;row-gap:7px;align-items:center;min-height:0;padding:12px 18px 12px 50px}
+.list .head{grid-area:head;padding-right:0}
+.list .d{grid-area:desc}
+.list .tags{grid-area:tags;justify-content:flex-end;max-width:340px}
+.list .tools{grid-area:tools;margin:0;padding:0}
+.list button.star{left:12px;right:auto;top:50%;transform:translateY(-50%)}
+@media (max-width:640px){.list .card{grid-template-columns:1fr;grid-template-areas:"head" "desc" "tags" "tools";padding:12px 16px 12px 46px}.list .tags{justify-content:flex-start;max-width:none}.list .tools{margin-top:6px}}
 .stretch{position:absolute;inset:0;border-radius:16px;z-index:1}
 .head{display:flex;align-items:center;gap:10px;padding-right:30px}
 .emoji{font-size:1.6rem;line-height:1;flex:none}
@@ -110,6 +123,7 @@ label{display:block;font-size:.82rem;font-weight:500;color:var(--muted);margin:1
   <div id="note" class="note" hidden="">Modo de edição: as mudanças são salvas automaticamente no código da página.</div>
   <div id="content">
     <div id="loader" class="loader" role="status" aria-live="polite"><div class="spin"></div><div id="loaderMsg">Carregando dados…</div></div>
+    <div class="viewbar"><button id="vList" type="button" title="Ver em lista">☰ Lista</button><button id="vCards" type="button" title="Ver em cartões">▦ Cartões</button></div>
     <div id="filters" class="filters"></div>
     <div id="app"></div>
   </div>
@@ -176,6 +190,7 @@ label{display:block;font-size:.82rem;font-weight:500;color:var(--muted);margin:1
   if(!state.tags) state.tags = [];
   state.tools.forEach(function(t){ (t.tags || []).forEach(function(g){ if(state.tags.indexOf(g) < 0) state.tags.push(g); }); });
   var base = JSON.stringify(state);
+  var view = 'list'; try{ view = localStorage.getItem('hubView') === 'cards' ? 'cards' : 'list'; }catch(e){}
   var canEdit = true, editing = false, editIdx = -1, query = '', active = [], onlyFav = false;
   try{ editing = sessionStorage.getItem('hubEdit') === '1'; }catch(e){}
 
@@ -241,7 +256,8 @@ label{display:block;font-size:.82rem;font-weight:500;color:var(--muted);margin:1
     // favoritos primeiro (ordem manual preservada dentro de cada grupo)
     list.sort(function(a,b){ return (b.t.fav ? 1 : 0) - (a.t.fav ? 1 : 0) || a.i - b.i; });
 
-    var grid = el('div','grid');
+    $('vList').classList.toggle('on', view === 'list'); $('vCards').classList.toggle('on', view === 'cards');
+    var grid = el('div','grid' + (view === 'list' ? ' list' : ''));
     list.forEach(function(o){
       var t = o.t, i = o.i;
       var card = el('div','card');
@@ -422,6 +438,9 @@ label{display:block;font-size:.82rem;font-weight:500;color:var(--muted);margin:1
     render();
   };
   $('q').oninput = function(){ query = this.value; render(); };
+  function setView(v){ view = v; try{ localStorage.setItem('hubView', v); }catch(e){} render(); }
+  $('vList').onclick = function(){ setView('list'); };
+  $('vCards').onclick = function(){ setView('cards'); };
 
   // ===== Dados na Planilha Google (via Google Apps Script) =====
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0nqSHFNqQNs0775QL8AG-RVE5dcdD4J625y093DlwPfW-tLB1qifevsI1gJVij4lF6w/exec';   // cole aqui o endereço do App da Web (termina em /exec) para valer para todo mundo
